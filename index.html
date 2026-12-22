@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172620">
+<meta name="lobby-pack" content="1">
+<title>國泰平實 ｜ 1F 公設漫遊</title>
+<style>
+:root{color-scheme:dark;--glass:rgba(17,32,29,.92);--gold:#eed09a;--line:#e8dfbc36;--safe:max(14px,env(safe-area-inset-bottom));--left:max(16px,env(safe-area-inset-left));--right:max(16px,env(safe-area-inset-right));font:14px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;color:#fff;background:#14211f;overscroll-behavior:none}
+[hidden]{display:none!important}
+canvas{display:block;touch-action:none}
+body>canvas{position:fixed;inset:0;z-index:0}
+header,#pad,footer,#plan,#journey,#note,#reveal{position:fixed;z-index:3}
+header{top:max(14px,env(safe-area-inset-top));left:var(--left);right:var(--right);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
+header>*{pointer-events:auto}
+.brand,nav,footer,#plan,#journey,#note,#reveal{background:var(--glass);border:1px solid var(--line);box-shadow:0 6px 22px #0002;border-radius:15px}
+.brand{display:flex;align-items:center;gap:13px;padding:10px 17px}
+.brand b{font:28px Georgia,serif;color:var(--gold);border-right:1px solid var(--line);padding-right:13px}
+strong{font-size:15px;letter-spacing:.18em}
+small{display:block;font-size:11px;color:#c9cec8;letter-spacing:.07em}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:6px;align-items:center}
+a,button,select{color:inherit;cursor:pointer;font:inherit}
+button,select,nav a{background:#ffffff0c;border:1px solid transparent;text-decoration:none;border-radius:10px;padding:0 12px;min-height:44px;touch-action:manipulation}
+nav a{display:inline-flex;align-items:center}
+select{max-width:180px;color:#fff}
+option{background:#18332a}
+button:hover,button:focus-visible,select:hover,nav a:hover{background:#ffffff20}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true],button[aria-expanded=true],#go{color:#1b2c25;background:var(--gold)}
+#plan{bottom:var(--safe);right:var(--right);width:min(43vw,390px);padding:12px;overflow:hidden}
+#plan canvas{width:100%;cursor:pointer}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#plan .row{font-size:12px;color:#e6dbc4;letter-spacing:.09em}
+#plan button{padding:0 8px;min-height:36px}
+footer{left:var(--left);bottom:var(--safe);padding:10px 15px;color:#e3e4d9;font-size:12px}
+#fps{color:var(--gold)}
+#pad{display:none;bottom:var(--safe);left:var(--left);touch-action:none;grid-template-columns:repeat(3,52px);grid-auto-rows:52px;gap:5px;user-select:none;-webkit-user-select:none}
+#pad button{font-size:21px;background:var(--glass);border:1px solid var(--line);border-radius:50%;touch-action:none}
+#pad button:active{color:#14211f;background:var(--gold)}
+#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}
+#journey,#note{top:max(94px,calc(env(safe-area-inset-top) + 82px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:11px;padding:6px 8px 6px 15px;max-width:94vw;width:max-content}
+#note{top:50%;padding:14px 22px}
+#journey b{font-weight:500;color:var(--gold)}
+#reveal{top:max(12px,env(safe-area-inset-top));right:var(--right)}
+body.clean header,body.clean footer,body.clean #plan,body.clean #pad{display:none}
+dialog{max-width:min(92vw,530px);max-height:86dvh;padding:22px;border-radius:20px;background:#172924;color:#f5f4e9;border:1px solid var(--line)}
+dialog::backdrop{background:#0b1412aa}
+dialog h2{margin:0;color:var(--gold);font-size:19px}dialog p{line-height:1.85}details{padding:12px 0;border-top:1px solid var(--line)}
+summary{cursor:pointer;color:var(--gold)}pre{white-space:pre-wrap;font:11px/1.55 monospace}
+#loading{position:fixed;inset:0;z-index:8;background:radial-gradient(ellipse at 74% 26%,#29483b,#111e1b 72%);display:grid;place-items:center;text-align:center;padding:30px}
+#loading section{width:min(360px,88vw)}
+#loading span{font:italic 22px Georgia;color:var(--gold);letter-spacing:.05em}
+#loading h1{font:500 clamp(26px,5vw,40px) Georgia,serif;letter-spacing:.17em;margin:14px 0}
+progress{height:4px;width:100%;accent-color:var(--gold);margin:22px 0 7px}
+#status{margin-bottom:20px;color:#d3dcd5;font-size:13px}
+@media(pointer:coarse),(max-width:760px){footer{display:none}#pad{display:grid}nav{font-size:13px}nav button,nav select{padding:0 9px}.brand{padding:10px}}
+@media(max-width:970px){header{gap:6px}.brand b{display:none}nav{justify-content:flex-end;max-width:calc(100% - 120px)}#journey{top:132px}}
+@media(max-width:730px){header{flex-wrap:wrap}.brand{padding:5px 12px}.brand small{display:inline;margin-left:10px}nav{max-width:100%;justify-content:flex-start;gap:2px;padding:4px}nav button,nav select{padding:0 7px;min-height:40px}#journey{top:164px;font-size:12px}#plan{bottom:calc(var(--safe) + 118px);width:min(92vw,330px)}#pad{grid-template-columns:repeat(3,46px);grid-auto-rows:46px}}
+@media(max-height:510px){.brand{display:none}nav{max-width:100%}#plan{width:min(44vw,320px);bottom:var(--safe)}#journey{top:75px}header{top:8px}}
+:root{--glass:rgba(14,32,29,.88);--gold:#f1d6a7;--line:#f3e3c333}
+.brand,nav,footer,#plan,#journey,#note,#reveal,#pad button{
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px #fff1,0 6px 24px #05150f30
+}
+.brand strong,dialog h2{font-family:"Noto Serif TC","Songti TC",serif;letter-spacing:.2em}
+.brand small{margin-top:3px}
+nav{font-size:14px}
+nav button,nav select{background:transparent}
+#places{background:var(--gold);color:#152d25;font-weight:600}
+#places option{color:white}
+#guided[aria-pressed=false],#dismiss,#stop{color:var(--gold)}
+#toggle{border-color:var(--line)}
+#plan{padding:14px}
+#plan .row{padding-bottom:9px;border-bottom:1px solid var(--line)}
+#plan canvas{margin:10px 0;border-radius:7px}
+#mapHint{display:flex;align-items:center;gap:8px}
+#mapHint:before{content:"";width:10px;height:12px;background:var(--gold);clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%);transform:rotate(30deg)}
+footer{display:flex;align-items:center;gap:16px}
+kbd{display:inline-block;padding:3px 6px;margin-right:5px;border:1px solid var(--line);border-radius:5px;font:12px system-ui;color:var(--gold);background:#ffffff09}
+#fps:empty{display:none}
+@media(pointer:coarse),(max-width:760px){footer{display:none}}
+@media(max-width:970px){nav{font-size:13px}nav button,nav select{padding:0 8px}}
+@media(max-width:730px){
+ nav{display:grid;width:100%;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+ nav>*{grid-column:span 4;min-width:0}
+ #places,#guided,#quality{width:100%;max-width:none}
+ #places{grid-column:span 5}
+ #quality{grid-row:1;grid-column:10/span 3;padding:0 2px}
+ #angles:not([hidden]),#angles:not([hidden])~button{grid-column:span 3;padding:0 2px}
+ #plan{max-height:calc(100dvh - 280px - var(--safe) - env(safe-area-inset-top));overflow:auto}
+ #journey{top:calc(max(14px,env(safe-area-inset-top)) + 144px);gap:5px;padding-left:9px}
+ #journey button{padding:0 6px;white-space:nowrap}
+}
+@media(max-height:510px){#journey{top:108px}#plan{bottom:var(--safe);max-height:calc(100dvh - 108px - var(--safe));overflow:auto}}
+#plan .row span{color:var(--gold);font-weight:600;font-size:14px}
+#plan small{line-height:1.6}
+#pad button{font-weight:300;color:#fff2db}
+#pad button:active{color:#14211f;transform:scale(.94)}
+dialog{padding:clamp(16px,4vw,30px);box-shadow:0 18px 64px #0006}
+dialog p{font-size:14px;color:#e4ebe3}
+dialog summary{padding:6px 0;letter-spacing:.06em}
+@media(prefers-reduced-motion:no-preference){nav button,nav select{transition:background-color .18s,color .18s}#plan,dialog[open]{animation:appear .2s ease-out}@keyframes appear{from{opacity:0;translate:0 6px}}}
+</style>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="loading" aria-live="polite"><section><span>01 &nbsp; / &nbsp; Pingshi</span><h1>國泰平實</h1>一樓公設漫遊<progress id="progress"></progress><div id="status" role="status">正在準備空間與材質…</div><button id="retry" hidden>重新載入</button></section></div>
+<header>
+<div class="brand"><b>1F</b><div><strong>國泰平實</strong><small>依圖估算 · 設計示意</small></div></div>
+<nav aria-label="漫遊工具">
+<select id="places" aria-label="前往公設"></select>
+<button id="guided" aria-pressed="false" title="切換立即前往或沿路步行">立即前往</button>
+<button id="angles" hidden>看重訓區</button>
+<select id="quality" aria-label="畫質"><option>自動畫質</option><option>高畫質</option><option>流暢</option></select>
+<button id="toggle" aria-expanded="false" aria-controls="plan">導覽圖</button><button id="clean">純景</button><button id="help">說明</button>
+</nav>
+</header>
+<button id="reveal" hidden>顯示工具</button>
+<div id="journey" hidden><b id="destination"></b><span id="distance"></span><button id="skip">直接到達</button><button id="stop">停止</button></div>
+<div id="note" hidden role="status"><span id="message"></span><button id="reload" hidden>重試</button></div>
+<section id="plan" hidden><div class="row"><span>1F　點選編號前往</span><button id="dismiss" aria-label="收起導覽圖">收起</button></div><canvas id="map" width="960" height="528" aria-label="樓層平面圖，可使用上方選單前往相同地點"></canvas><small id="mapHint">金色箭頭代表所在位置</small></section>
+<footer><span><kbd>W A S D</kbd>移動</span><span><kbd>← →</kbd>轉向</span><span><kbd>Shift</kbd>快走</span><span>拖曳環視</span><span id="fps"></span></footer>
+<div id="pad"><button data-key="KeyW" aria-label="向前">↑</button><button data-key="KeyA" aria-label="向左">←</button><button data-key="KeyS" aria-label="向後">↓</button><button data-key="KeyD" aria-label="向右">→</button></div>
+<dialog id="guide"><div class="row"><h2>漫遊說明</h2><button id="closeGuide">關閉</button></div>
+<p>拖曳畫面環視，按住方向鍵走動。在平板上，可以左手按方向、右手同時轉向。</p>
+<p>「立即前往」可切換為「沿路步行」。切換後再從選單或導覽圖選目的地，系統會沿可行走的路徑帶你過去。碰觸畫面、按方向鍵或 Esc 可結束帶路。</p>
+<p>「純景」收起操作面板，再點右上角可恢復。平板若發熱或卡頓，請改用「流暢」降低解析度並關閉即時鏡面。</p>
+<details><summary>空間尺寸與範圍</summary><p>依一樓銷售平面圖照片按比例估算，未以施工圖校核。裝潢、燈光、家具、泳池水深與設備配置均為設計示意。電梯、機房等未建模空間無法進入。導覽距離只代表模型內的移動距離。</p></details>
+<details><summary>素材來源與授權</summary>
+<p>植栽採用 <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DiffuseTransmissionPlant" target="_blank" rel="noopener">DiffuseTransmissionPlant</a>，© 2024 Darmstadt Graphics Group GmbH，Eric Chadwick 製作材質及動畫，依 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 使用。原作為 Rico Cilliers（2021，CC0）。本專案移除螢火蟲、調整比例並重新封裝。</p>
+<p>石材取自 <a href="https://ambientcg.com/license" target="_blank" rel="noopener">ambientCG</a>，環境光與部分材質來自 <a href="https://polyhaven.com/license" target="_blank" rel="noopener">Poly Haven</a>。其他家具、燈具來源包含 BlenderKit 及本專案模型庫。</p>
+<details><summary>Three.js ? MIT</summary><pre>The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</pre></details><details><summary>Google Draco ? Apache 2.0</summary><pre>                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      &quot;License&quot; shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      &quot;Licensor&quot; shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      &quot;Legal Entity&quot; shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      &quot;control&quot; means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      &quot;You&quot; (or &quot;Your&quot;) shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      &quot;Source&quot; form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      &quot;Object&quot; form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      &quot;Work&quot; shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      &quot;Derivative Works&quot; shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      &quot;Contribution&quot; shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, &quot;submitted&quot;
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as &quot;Not a Contribution.&quot;
+
+      &quot;Contributor&quot; shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a &quot;NOTICE&quot; text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an &quot;AS IS&quot; BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets &quot;[]&quot;
+      replaced with your own identifying information. (Don&#x27;t include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same &quot;printed page&quot; as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+</pre></details>
+</details>
+</dialog>
+<script>
+const el=id=>document.getElementById(id)
+window.failTour=msg=>{el('loading').hidden=false;el('retry').hidden=false;el('status').textContent=msg;el('progress').hidden=true}
+el('retry').onclick=el('reload').onclick=()=>location.reload()
+window.addEventListener('error',e=>{if(e.message&&!el('loading').hidden)failTour('場景啟動失敗，請重新載入或改用新版瀏覽器。')})
+window.startupTimer=setTimeout(()=>{if(!el('loading').hidden){el('status').textContent='仍在載入，請確認網路連線。';el('retry').hidden=false}},30000)
+</script>
+<script type="module">
+import('./walk.js?v=43').catch(e=>{console.error(e);failTour('無法開啟 3D 空間。請檢查網路與 WebGL 支援，再試一次。')})
+</script>
+</body></html>
